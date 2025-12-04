@@ -1,0 +1,187 @@
+{
+	"info": {
+		"_postman_id": "d5b1532c-3934-4520-88a6-a0680c613c98",
+		"name": "jeyhoon",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "50491685",
+		"_collection_link": "https://sahharudemy-3450288.postman.co/workspace/sahharudemy's-Workspace~bcd59547-f9f7-4adb-88d0-65cbae005713/collection/50491685-d5b1532c-3934-4520-88a6-a0680c613c98?action=share&source=collection_link&creator=50491685"
+	},
+	"item": [
+		{
+			"name": "/search3",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let token = pm.response.headers.get(\"x-token\");",
+							"",
+							"if (token) {",
+							"    pm.environment.set(\"x_token\", token);",
+							"}",
+							"",
+							"// Parse JSON",
+							"let responseData = pm.response.json(); // Renamed from 'data' to 'responseData'",
+							"",
+							"// 1) چک کن نتیجه وجود دارد",
+							"pm.test(\"نتایج خالی نیست\", function () {",
+							"    pm.expect(responseData.pricedItineraries.length).to.be.above(0); // Fixed missing closing parenthesis",
+							"});",
+							"",
+							"// 2) چک کن که گزینه‌های مسیر موجود است",
+							"pm.test(\"حداقل یک مسیر پروازی وجود دارد\", function () {",
+							"    pm.expect(responseData.pricedItineraries[0].originDestinationOptions).to.be.an(\"array\").that.is.not.empty;",
+							"});",
+							"",
+							"// 3) استخراج اولین مسیر",
+							"let firstRoute = responseData.pricedItineraries[0].originDestinationOptions[0];",
+							"",
+							"// 4) چک کن حداقل یک flight segment وجود دارد",
+							"pm.test(\"حداقل یک سِگمنت پرواز وجود دارد\", function () {",
+							"    pm.expect(firstRoute.flightSegments).to.be.an(\"array\").that.is.not.empty;",
+							"});",
+							"",
+							"// 5) استخراج اولین segment",
+							"let firstSegment = firstRoute.flightSegments[0];",
+							"",
+							"// 6) چک seatsRemaining",
+							"pm.test(\"بلیط موجود است (حداقل یک صندلی)\", function () {",
+							"    pm.expect(firstSegment.seatsRemaining).to.be.a(\"number\");",
+							"    pm.expect(firstSegment.seatsRemaining).to.be.above(0);",
+							"});",
+							"",
+							"// ---------------- OPTIONAL ----------------",
+							"// اگر seatsRemaining == 0 بود، Fail کند:",
+							"if (firstSegment.seatsRemaining <= 0) {",
+							"    pm.test(\"بلیط وجود ندارد\", function () {",
+							"        pm.expect.fail(\"هیچ صندلی باقی نمانده است.\");",
+							"    });",
+							"}",
+							"",
+							"// -------------------- Status Code --------------------",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"// -------------------- Response Time --------------------",
+							"pm.test(\"Response time is under 2000 ms\", function () {",
+							"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+							"});",
+							"",
+							"// لاگ برای نمایش زمان",
+							"console.log(\"Response Time:\", pm.response.responseTime + \" ms\");"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "*/*"
+					},
+					{
+						"key": "accept-language",
+						"value": "fa"
+					},
+					{
+						"key": "content-type",
+						"value": "application/json"
+					},
+					{
+						"key": "origin",
+						"value": "https://www.flytoday.ir"
+					},
+					{
+						"key": "priority",
+						"value": "u=1, i"
+					},
+					{
+						"key": "referer",
+						"value": "https://www.flytoday.ir/flight/search?departure=thr,1&arrival=ist,1&departureDate=2025-12-11&adt=1&chd=0&inf=0&cabin=1&isAnyWhere=false"
+					},
+					{
+						"key": "sec-ch-ua",
+						"value": "\"Chromium\";v=\"142\", \"Google Chrome\";v=\"142\", \"Not_A Brand\";v=\"99\""
+					},
+					{
+						"key": "sec-ch-ua-mobile",
+						"value": "?0"
+					},
+					{
+						"key": "sec-ch-ua-platform",
+						"value": "\"Windows\""
+					},
+					{
+						"key": "sec-fetch-dest",
+						"value": "empty"
+					},
+					{
+						"key": "sec-fetch-mode",
+						"value": "cors"
+					},
+					{
+						"key": "sec-fetch-site",
+						"value": "same-origin"
+					},
+					{
+						"key": "user-agent",
+						"value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+					},
+					{
+						"key": "x-app",
+						"value": "www.flytoday.ir"
+					},
+					{
+						"key": "x-currency",
+						"value": "IRR"
+					},
+					{
+						"key": "x-origin",
+						"value": "https://www.flytoday.ir"
+					},
+					{
+						"key": "x-path",
+						"value": "https://www.flytoday.ir/flight/search?departure=thr,1&arrival=ist,1&departureDate=2025-12-11&adt=1&chd=0&inf=0&cabin=1&isAnyWhere=false"
+					},
+					{
+						"key": "x-proxy-cache",
+						"value": "no-store"
+					},
+					{
+						"key": "x-proxy-origin",
+						"value": ""
+					},
+					{
+						"key": "x-token",
+						"value": "{{x-token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"pricingSourceType\": 0,\r\n    \"adultCount\": 1,\r\n    \"childCount\": 0,\r\n    \"infantCount\": 0,\r\n    \"travelPreference\": {\r\n        \"cabinType\": \"Y\",\r\n        \"maxStopsQuantity\": \"All\",\r\n        \"airTripType\": \"OneWay\"\r\n    },\r\n    \"originDestinationInformations\": [\r\n        {\r\n            \"departureDateTime\": \"2025-12-11\",\r\n            \"destinationLocationCode\": \"{{destinationLocationCode}}\",\r\n            \"destinationType\": \"City\",\r\n            \"originLocationCode\": \"THR\",\r\n            \"originType\": \"City\"\r\n        }\r\n    ],\r\n    \"isJalali\": true\r\n}"
+				},
+				"url": {
+					"raw": "https://www.flytoday.ir/api/gateway/V1/flight/search",
+					"protocol": "https",
+					"host": [
+						"www",
+						"flytoday",
+						"ir"
+					],
+					"path": [
+						"api",
+						"gateway",
+						"V1",
+						"flight",
+						"search"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
